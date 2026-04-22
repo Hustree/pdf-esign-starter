@@ -1,0 +1,17 @@
+* text=auto eol=lf
+
+# Scripts
+*.sh text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binaries
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.jar binary
+
+# Maven wrapper jar — binary
+.mvn/wrapper/maven-wrapper.jar binary
