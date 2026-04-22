@@ -1,0 +1,190 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useEffect, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import { useFeatureFlags } from '../../app/contexts/FeatureFlagsContext';
+import { useManualPlot } from '../../hooks/useManualPlot';
+import { signPdf } from '../../api/signService';
+import { SignPdfRequestSchema, type SignPdfRequest } from '../../schemas/sign';
+import { ApiRequestError } from '../../types/api';
+import { Button } from '../ui/Button';
+import { FileUpload } from '../ui/FileUpload';
+import { Input } from '../ui/Input';
+import { Toast } from '../ui/Toast';
+import { ManualPlotCanvas } from './ManualPlotCanvas';
+import { SignatureSizeSelector } from './SignatureSizeSelector';
+
+type ToastState = { message: string; tone: 'success' | 'error' } | null;
+
+export function SignForm() {
+  const { config, loaded: flagsLoaded } = useFeatureFlags();
+  const manualPlotEnabled = config?.features.manualPlot ?? false;
+
+  const {
+    control,
+    handleSubmit,
+    register,
+    setValue,
+    watch,
+    formState: { errors, isSubmitting },
+  } = useForm<SignPdfRequest>({
+    resolver: zodResolver(SignPdfRequestSchema),
+    defaultValues: {
+      userName: '',
+      mode: 'AUTO',
+      position: 'RIGHT',
+      size: 'MEDIUM',
+    },
+  });
+
+  const mode = watch('mode');
+  const pdfFile = watch('pdfFile') as File | undefined;
+  const signatureFile = watch('signatureFile') as File | undefined;
+
+  const { position, move, setPage } = useManualPlot();
+  const [toast, setToast] = useState<ToastState>(null);
+
+  // Keep form values in sync with manual plot position
+  useEffect(() => {
+    if (mode !== 'MANUAL') return;
+    setValue('page', position.page, { shouldValidate: true });
+    setValue('x', position.x, { shouldValidate: true });
+    setValue('y', position.y, { shouldValidate: true });
+  }, [mode, position, setValue]);
+
+  async function onSubmit(data: SignPdfRequest) {
+    try {
+      const blob = await signPdf(data);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `signed-${Date.now()}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      setToast({ message: 'Signed PDF downloaded', tone: 'success' });
+    } catch (err) {
+      const msg = err instanceof ApiRequestError ? `${err.code}: ${err.message}` : 'Unknown error';
+      setToast({ message: msg, tone: 'error' });
+    }
+  }
+
+  if (!flagsLoaded) {
+    return <p className="text-sm text-slate-500">Loading configuration…</p>;
+  }
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} className="grid gap-5">
+      <Input
+        label="Your Name"
+        placeholder="Jane Doe"
+        {...register('userName')}
+        error={errors.userName?.message}
+      />
+
+      <Controller
+        control={control}
+        name="pdfFile"
+        render={({ field, fieldState }) => (
+          <FileUpload
+            label="PDF Document"
+            accept="application/pdf"
+            fileName={field.value instanceof File ? field.value.name : undefined}
+            error={fieldState.error?.message}
+            onChange={(e) => field.onChange(e.target.files?.[0])}
+            data-testid="pdf-input"
+          />
+        )}
+      />
+
+      <Controller
+        control={control}
+        name="signatureFile"
+        render={({ field, fieldState }) => (
+          <FileUpload
+            label="Signature Image"
+            accept="image/png,image/jpeg"
+            fileName={field.value instanceof File ? field.value.name : undefined}
+            error={fieldState.error?.message}
+            onChange={(e) => field.onChange(e.target.files?.[0])}
+            data-testid="signature-input"
+          />
+        )}
+      />
+
+      <Controller
+        control={control}
+        name="size"
+        render={({ field }) => (
+          <SignatureSizeSelector value={field.value} onChange={field.onChange} />
+        )}
+      />
+
+      <div className="flex items-center gap-3">
+        <span className="text-sm font-medium text-slate-700">Mode</span>
+        <div className="inline-flex rounded-md border border-slate-300 bg-white p-0.5 shadow-sm">
+          <button
+            type="button"
+            onClick={() => setValue('mode', 'AUTO')}
+            className={`rounded px-4 py-1.5 text-sm font-medium ${mode === 'AUTO' ? 'bg-blue-600 text-white' : 'text-slate-700'}`}
+          >
+            Auto
+          </button>
+          {manualPlotEnabled && (
+            <button
+              type="button"
+              onClick={() => setValue('mode', 'MANUAL')}
+              className={`rounded px-4 py-1.5 text-sm font-medium ${mode === 'MANUAL' ? 'bg-blue-600 text-white' : 'text-slate-700'}`}
+              data-testid="manual-mode-button"
+            >
+              Manual Plot
+            </button>
+          )}
+        </div>
+      </div>
+
+      {mode === 'AUTO' && (
+        <Controller
+          control={control}
+          name="position"
+          render={({ field }) => (
+            <div className="flex flex-col gap-1">
+              <span className="text-sm font-medium text-slate-700">Position</span>
+              <div className="inline-flex rounded-md border border-slate-300 bg-white p-0.5 shadow-sm">
+                {(['LEFT', 'RIGHT'] as const).map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    onClick={() => field.onChange(p)}
+                    className={`rounded px-4 py-1.5 text-sm font-medium ${field.value === p ? 'bg-blue-600 text-white' : 'text-slate-700'}`}
+                  >
+                    {p === 'LEFT' ? 'Bottom Left' : 'Bottom Right'}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        />
+      )}
+
+      {mode === 'MANUAL' && pdfFile && (
+        <ManualPlotCanvas
+          pdfFile={pdfFile}
+          signatureFile={signatureFile ?? null}
+          position={position}
+          onMove={move}
+          onPageChange={setPage}
+        />
+      )}
+      {mode === 'MANUAL' && !pdfFile && (
+        <p className="text-sm text-slate-500">Upload a PDF to enable the plot canvas.</p>
+      )}
+
+      <Button type="submit" disabled={isSubmitting} data-testid="sign-submit">
+        {isSubmitting ? 'Signing…' : 'Sign PDF'}
+      </Button>
+
+      {toast && <Toast message={toast.message} tone={toast.tone} onDismiss={() => setToast(null)} />}
+    </form>
+  );
+}
