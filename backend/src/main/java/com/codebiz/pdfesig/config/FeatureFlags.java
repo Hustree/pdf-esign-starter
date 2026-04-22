@@ -63,7 +63,7 @@ public interface FeatureFlags {
         Size size();
 
         @WithName("text-format")
-        @WithDefault("Signed by ${name} | ${date} | Code: ${code}")
+        @WithDefault("Signed by $${name} | $${date} | Code: $${code}")
         String textFormat();
 
         @WithName("date-format")
