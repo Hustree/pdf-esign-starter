@@ -1,0 +1,283 @@
+.App {
+  text-align: center;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+}
+
+.App-header {
+  background-color: #282c34;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+  color: white;
+}
+
+.App-header h1 {
+  margin-bottom: 20px;
+  font-size: 2.5rem;
+}
+
+.main-container {
+  display: flex;
+  gap: 30px;
+  width: 100%;
+  max-width: 1400px;
+  align-items: flex-start;
+}
+
+.upload-section {
+  background-color: #3a3f47;
+  padding: 30px;
+  border-radius: 10px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  flex: 0 0 400px;
+}
+
+.form-group {
+  margin-bottom: 25px;
+  text-align: left;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: bold;
+  color: #ffffff;
+}
+
+.name-input, .file-input {
+  width: 100%;
+  padding: 12px;
+  border: 2px solid #61dafb;
+  border-radius: 5px;
+  background-color: #ffffff;
+  font-size: 16px;
+  box-sizing: border-box;
+}
+
+.name-input:focus, .file-input:focus {
+  outline: none;
+  border-color: #21a9c7;
+}
+
+.preview {
+  margin-top: 10px;
+  padding: 10px;
+  background-color: #ffffff;
+  border-radius: 5px;
+  text-align: center;
+}
+
+.signature-preview {
+  max-width: 200px;
+  max-height: 100px;
+  border: 1px solid #ddd;
+}
+
+.file-name {
+  margin-top: 8px;
+  color: #61dafb;
+  font-style: italic;
+}
+
+.sign-button {
+  width: 100%;
+  padding: 15px;
+  background-color: #61dafb;
+  color: #282c34;
+  border: none;
+  border-radius: 5px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.sign-button:hover:not(:disabled) {
+  background-color: #21a9c7;
+}
+
+.sign-button:disabled {
+  background-color: #666;
+  cursor: not-allowed;
+}
+
+.select-input {
+  width: 100%;
+  padding: 12px;
+  border: 2px solid #61dafb;
+  border-radius: 5px;
+  background-color: #ffffff;
+  font-size: 16px;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+.select-input:focus {
+  outline: none;
+  border-color: #21a9c7;
+}
+
+/* PDF Preview Section */
+.pdf-preview-section {
+  background-color: #3a3f47;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  flex: 1;
+  max-width: 700px;
+}
+
+.pdf-header {
+  margin-bottom: 15px;
+}
+
+.pdf-header h3 {
+  margin: 0 0 10px 0;
+  color: #ffffff;
+  font-size: 1.5rem;
+}
+
+.page-controls {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-top: 10px;
+}
+
+.page-nav-button {
+  padding: 8px 16px;
+  background-color: #61dafb;
+  color: #282c34;
+  border: none;
+  border-radius: 5px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.page-nav-button:hover:not(:disabled) {
+  background-color: #21a9c7;
+}
+
+.page-nav-button:disabled {
+  background-color: #666;
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.page-indicator {
+  color: #61dafb;
+  font-weight: bold;
+}
+
+.pdf-container {
+  position: relative;
+  background-color: #ffffff;
+  border-radius: 5px;
+  overflow: hidden;
+  display: inline-block;
+}
+
+.pdf-document {
+  display: flex;
+  justify-content: center;
+}
+
+/* Draggable Signature Overlay */
+.signature-overlay {
+  border: 2px solid #61dafb;
+  background-color: rgba(97, 218, 251, 0.1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  transition: border-color 0.2s, box-shadow 0.2s;
+  user-select: none;
+}
+
+.signature-overlay.draggable {
+  border-style: dashed;
+}
+
+.signature-overlay.dragging {
+  box-shadow: 0 4px 16px rgba(97, 218, 251, 0.6);
+  border-color: #21a9c7;
+}
+
+.signature-overlay.out-of-bounds {
+  border-color: #ff4444;
+  background-color: rgba(255, 68, 68, 0.1);
+}
+
+.position-tooltip {
+  position: absolute;
+  top: -25px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: rgba(0, 0, 0, 0.8);
+  color: #fff;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Mode Toggle Button */
+.mode-toggle-button {
+  width: 100%;
+  padding: 12px;
+  background-color: #4a90e2;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.mode-toggle-button:hover:not(:disabled) {
+  background-color: #357abd;
+}
+
+.mode-toggle-button.manual-active {
+  background-color: #e67e22;
+}
+
+.mode-toggle-button.manual-active:hover:not(:disabled) {
+  background-color: #d35400;
+}
+
+.mode-toggle-button:disabled {
+  background-color: #666;
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.mode-hint {
+  margin-top: 8px;
+  color: #e67e22;
+  font-size: 13px;
+  font-style: italic;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+  .main-container {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .upload-section {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 500px;
+  }
+
+  .pdf-preview-section {
+    width: 100%;
+  }
+}
