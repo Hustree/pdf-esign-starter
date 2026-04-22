@@ -2,8 +2,12 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import * as pdfjs from 'pdfjs-dist';
 import pdfjsWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import type { PlotPosition } from '../../hooks/useManualPlot';
+import { cn } from '../../utils/clsx';
 
 pdfjs.GlobalWorkerOptions.workerSrc = pdfjsWorker;
+
+type Mode = 'AUTO' | 'MANUAL';
+type AutoPosition = 'LEFT' | 'RIGHT';
 
 interface Props {
   pdfFile: File;
@@ -11,6 +15,9 @@ interface Props {
   position: PlotPosition;
   onMove: (pxX: number, pxY: number, previewW: number, previewH: number) => void;
   onPageChange: (page: number) => void;
+  mode?: Mode;
+  autoPosition?: AutoPosition;
+  onTotalPagesChange?: (total: number) => void;
 }
 
 export function ManualPlotCanvas({
@@ -19,11 +26,16 @@ export function ManualPlotCanvas({
   position,
   onMove,
   onPageChange,
+  mode = 'MANUAL',
+  autoPosition = 'RIGHT',
+  onTotalPagesChange,
 }: Props) {
+  const isManual = mode === 'MANUAL';
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [totalPages, setTotalPages] = useState(1);
   const [dragging, setDragging] = useState(false);
+  const [hasMoved, setHasMoved] = useState(false);
   const [sigSrc, setSigSrc] = useState<string | null>(null);
 
   // Load signature preview URL
@@ -49,6 +61,7 @@ export function ManualPlotCanvas({
       const doc = await pdfjs.getDocument({ data: new Uint8Array(buf) }).promise;
       if (cancelled) return;
       setTotalPages(doc.numPages);
+      onTotalPagesChange?.(doc.numPages);
       const pageIdx = Math.min(position.page, doc.numPages - 1);
       const page = await doc.getPage(pageIdx + 1);
       const viewport = page.getViewport({ scale: 1 });
@@ -66,19 +79,38 @@ export function ManualPlotCanvas({
     };
   }, [pdfFile, position.page]);
 
-  function handlePointer(e: PointerEvent<HTMLDivElement>) {
-    if (!dragging) return;
+  function handlePointerDown(e: PointerEvent<HTMLDivElement>) {
+    if (!isManual) return;
+    setDragging(true);
+    setHasMoved(true);
     const rect = containerRef.current?.getBoundingClientRect();
     if (!rect) return;
-    const pxX = e.clientX - rect.left;
-    const pxY = e.clientY - rect.top;
-    onMove(pxX, pxY, rect.width, rect.height);
+    onMove(e.clientX - rect.left, e.clientY - rect.top, rect.width, rect.height);
   }
 
-  // Pixel position of the overlay (derive from normalized)
+  function handlePointerMove(e: PointerEvent<HTMLDivElement>) {
+    if (!isManual || !dragging) return;
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    onMove(e.clientX - rect.left, e.clientY - rect.top, rect.width, rect.height);
+  }
+
+  // Pixel overlay position. In AUTO mode, derive from preset (bottom-left or bottom-right corner).
   const rect = containerRef.current?.getBoundingClientRect();
-  const overlayX = rect ? position.x * rect.width : 0;
-  const overlayY = rect ? (1 - position.y) * rect.height : 0; // invert back for screen space
+  const previewW = rect?.width ?? 0;
+  const previewH = rect?.height ?? 0;
+
+  let overlayX = 0;
+  let overlayY = 0;
+  if (isManual) {
+    overlayX = position.x * previewW;
+    overlayY = (1 - position.y) * previewH;
+  } else {
+    // Auto: emulate backend placement — bottom corner with small margin
+    const margin = 0.06;
+    overlayX = autoPosition === 'LEFT' ? margin * previewW + 40 : previewW - margin * previewW - 40;
+    overlayY = previewH - margin * previewH - 20;
+  }
 
   return (
     <div className="flex flex-col gap-3">
@@ -102,36 +134,69 @@ export function ManualPlotCanvas({
         >
           →
         </button>
+        <span className="ml-auto text-xs text-slate-500">
+          {isManual ? 'Manual plot' : `Auto: ${autoPosition === 'LEFT' ? 'bottom-left' : 'bottom-right'}`}
+        </span>
       </div>
       <div
         ref={containerRef}
-        onPointerDown={() => setDragging(true)}
+        onPointerDown={handlePointerDown}
         onPointerUp={() => setDragging(false)}
         onPointerLeave={() => setDragging(false)}
-        onPointerMove={handlePointer}
-        className="relative inline-block touch-none border border-slate-300"
+        onPointerMove={handlePointerMove}
+        className={cn(
+          'relative inline-block touch-none overflow-hidden rounded-md border border-slate-300',
+          isManual && !dragging && 'cursor-grab',
+          isManual && dragging && 'cursor-grabbing',
+        )}
         data-testid="plot-canvas"
       >
         <canvas ref={canvasRef} />
         {sigSrc && (
-          <img
-            src={sigSrc}
-            alt="Signature preview"
-            draggable={false}
+          <div
+            className={cn(
+              'pointer-events-none absolute transition-transform duration-150 ease-out',
+              isManual && dragging && 'scale-110',
+            )}
             style={{
-              position: 'absolute',
               left: overlayX - 40,
               top: overlayY - 20,
               width: 80,
               height: 40,
-              opacity: 0.7,
-              pointerEvents: 'none',
             }}
-          />
+          >
+            {isManual && !hasMoved && (
+              <>
+                <span
+                  className="absolute -inset-1 rounded-md bg-blue-400/40 animate-ping"
+                  aria-hidden
+                />
+                <span
+                  className="absolute -top-6 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-blue-600 px-2 py-0.5 text-[10px] font-medium text-white shadow-sm"
+                  aria-hidden
+                >
+                  Drag to position
+                </span>
+              </>
+            )}
+            <img
+              src={sigSrc}
+              alt="Signature preview"
+              draggable={false}
+              className={cn(
+                'h-full w-full rounded shadow-md ring-2 ring-blue-400/70',
+                isManual && !dragging && 'animate-pulse',
+                !isManual && 'opacity-80',
+              )}
+              style={{ opacity: dragging ? 0.9 : undefined }}
+            />
+          </div>
         )}
       </div>
       <p className="text-xs text-slate-500">
-        Drag the signature to position it. Coordinates: page {position.page}, x={position.x.toFixed(2)}, y={position.y.toFixed(2)}
+        {isManual
+          ? `Click or drag on the page to position. x=${position.x.toFixed(2)}, y=${position.y.toFixed(2)} (page ${position.page + 1})`
+          : 'Preview — signature lands in the corner shown. Switch to Manual Plot to drag.'}
       </p>
     </div>
   );

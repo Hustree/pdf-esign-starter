@@ -51,6 +51,10 @@ export function SignForm() {
   const { position, move, setPage } = useManualPlot();
   const [toast, setToast] = useState<ToastState>(null);
   const [loadingDemo, setLoadingDemo] = useState(false);
+  const [pageOption, setPageOption] = useState<'LAST' | 'ALL' | 'SPECIFIC'>('LAST');
+  const [specificPagesInput, setSpecificPagesInput] = useState('');
+  const [totalPages, setTotalPages] = useState(1);
+  const autoPosition = watch('position') ?? 'RIGHT';
 
   async function loadDemoFiles() {
     setLoadingDemo(true);
@@ -87,9 +91,23 @@ export function SignForm() {
     setValue('y', position.y, { shouldValidate: true });
   }, [mode, position, setValue]);
 
+  function resolveSpecificPages(): number[] | undefined {
+    if (pageOption === 'LAST') return undefined;
+    if (pageOption === 'ALL') {
+      return Array.from({ length: Math.max(1, totalPages) }, (_, i) => i);
+    }
+    // SPECIFIC — parse CSV, convert 1-indexed to 0-indexed
+    return specificPagesInput
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .map((s) => Number.parseInt(s, 10) - 1)
+      .filter((n) => Number.isFinite(n) && n >= 0);
+  }
+
   async function onSubmit(data: SignPdfRequest) {
     try {
-      const blob = await signPdf(data);
+      const blob = await signPdf(data, resolveSpecificPages());
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -232,17 +250,56 @@ export function SignForm() {
         />
       )}
 
-      {mode === 'MANUAL' && pdfFile && (
+      <div className="flex flex-col gap-1">
+        <span className="text-sm font-medium text-slate-700">Pages</span>
+        <div className="inline-flex flex-wrap gap-2">
+          {(['LAST', 'ALL', 'SPECIFIC'] as const).map((opt) => (
+            <button
+              key={opt}
+              type="button"
+              onClick={() => setPageOption(opt)}
+              className={`rounded border px-3 py-1.5 text-sm font-medium transition ${
+                pageOption === opt
+                  ? 'border-blue-600 bg-blue-600 text-white'
+                  : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+              }`}
+              data-testid={`page-option-${opt.toLowerCase()}`}
+            >
+              {opt === 'LAST' ? 'Last page' : opt === 'ALL' ? 'All pages' : 'Specific'}
+            </button>
+          ))}
+        </div>
+        {pageOption === 'SPECIFIC' && (
+          <input
+            type="text"
+            inputMode="numeric"
+            placeholder="e.g. 1, 3, 5"
+            value={specificPagesInput}
+            onChange={(e) => setSpecificPagesInput(e.target.value)}
+            className="mt-1 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+            data-testid="specific-pages-input"
+          />
+        )}
+        <span className="mt-1 text-xs text-slate-500">
+          {pageOption === 'LAST' && 'Signs the last page only.'}
+          {pageOption === 'ALL' && `Signs every page (${totalPages} total).`}
+          {pageOption === 'SPECIFIC' && 'Comma-separated 1-indexed page numbers.'}
+        </span>
+      </div>
+
+      {pdfFile ? (
         <ManualPlotCanvas
           pdfFile={pdfFile}
           signatureFile={signatureFile ?? null}
           position={position}
           onMove={move}
           onPageChange={setPage}
+          mode={mode}
+          autoPosition={autoPosition}
+          onTotalPagesChange={setTotalPages}
         />
-      )}
-      {mode === 'MANUAL' && !pdfFile && (
-        <p className="text-sm text-slate-500">Upload a PDF to enable the plot canvas.</p>
+      ) : (
+        <p className="text-sm text-slate-500">Upload a PDF to see a live preview.</p>
       )}
 
       <Button type="submit" disabled={isSubmitting} data-testid="sign-submit">
