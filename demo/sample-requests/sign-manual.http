@@ -1,0 +1,52 @@
+### Sign a PDF in MANUAL mode (caller supplies normalized coordinates 0..1)
+### Returns application/pdf. Requires app.features.manual-plot.enabled=true.
+POST http://localhost:8081/api/sign
+Content-Type: multipart/form-data; boundary=----boundary
+
+------boundary
+Content-Disposition: form-data; name="pdfFile"; filename="sample-document.pdf"
+Content-Type: application/pdf
+
+< ./demo/sample-document.pdf
+------boundary
+Content-Disposition: form-data; name="signatureFile"; filename="sample-signature.png"
+Content-Type: image/png
+
+< ./demo/sample-signature.png
+------boundary
+Content-Disposition: form-data; name="userName"
+
+Jane Doe
+------boundary
+Content-Disposition: form-data; name="mode"
+
+MANUAL
+------boundary
+Content-Disposition: form-data; name="size"
+
+MEDIUM
+------boundary
+Content-Disposition: form-data; name="page"
+
+0
+------boundary
+Content-Disposition: form-data; name="x"
+
+0.1
+------boundary
+Content-Disposition: form-data; name="y"
+
+0.1
+------boundary--
+
+### Equivalent curl
+# curl -X POST http://localhost:8081/api/sign \
+#   -F "pdfFile=@demo/sample-document.pdf" \
+#   -F "signatureFile=@demo/sample-signature.png" \
+#   -F "userName=Jane Doe" \
+#   -F "mode=MANUAL" \
+#   -F "size=MEDIUM" \
+#   -F "page=0" \
+#   -F "x=0.1" \
+#   -F "y=0.1" \
+#   -o signed.pdf

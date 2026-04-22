@@ -26,11 +26,11 @@ class PdfBoxSignerTest {
     PdfBoxSigner signer;
 
     private byte[] samplePdf() throws IOException {
-        return Files.readAllBytes(Paths.get("../examples/sample-document.pdf"));
+        return Files.readAllBytes(Paths.get("../demo/sample-document.pdf"));
     }
 
     private byte[] sampleSignature() throws IOException {
-        return Files.readAllBytes(Paths.get("../examples/sample-signature.png"));
+        return Files.readAllBytes(Paths.get("../demo/sample-signature.png"));
     }
 
     @Test

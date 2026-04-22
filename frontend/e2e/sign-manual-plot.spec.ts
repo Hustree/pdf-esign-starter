@@ -6,10 +6,10 @@ test('switches to manual plot mode when the feature is enabled', async ({ page }
 
   await page
     .getByTestId('pdf-input')
-    .setInputFiles(path.join(__dirname, '../../examples/sample-document.pdf'));
+    .setInputFiles(path.join(__dirname, '../../demo/sample-document.pdf'));
   await page
     .getByTestId('signature-input')
-    .setInputFiles(path.join(__dirname, '../../examples/sample-signature.png'));
+    .setInputFiles(path.join(__dirname, '../../demo/sample-signature.png'));
 
   const manualButton = page.getByTestId('manual-mode-button');
   await expect(manualButton).toBeVisible();

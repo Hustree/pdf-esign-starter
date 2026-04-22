@@ -38,7 +38,7 @@ cd frontend && npm run e2e          # Playwright (spins up both servers)
 - **`docs/feature-flags.md`** — end-to-end walkthrough for adding a flag
 - **`docs/api.md`** — endpoint reference with JSON examples
 - **`docs/adr/`** — decision records explaining *why* non-obvious choices were made
-- **`examples/`** — sample PDF + signature + `.http` request files
+- **`demo/`** — sample PDF + signature + `.http` request files
 
 ## Adding a feature
 

@@ -1,10 +1,10 @@
-# pdf-esign-reference
+# pdf-esign-starter
 
 > Reference implementation of a PDF e-signature service — Quarkus + React — designed to be read and extended by humans **and** AI agents.
 
-[![Backend CI](https://github.com/joshuabascos/pdf-esign-reference/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/joshuabascos/pdf-esign-reference/actions/workflows/backend-ci.yml)
-[![Frontend CI](https://github.com/joshuabascos/pdf-esign-reference/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/joshuabascos/pdf-esign-reference/actions/workflows/frontend-ci.yml)
-[![CodeQL](https://github.com/joshuabascos/pdf-esign-reference/actions/workflows/codeql.yml/badge.svg)](https://github.com/joshuabascos/pdf-esign-reference/actions/workflows/codeql.yml)
+[![Backend CI](https://github.com/Hustree/pdf-esign-starter/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/Hustree/pdf-esign-starter/actions/workflows/backend-ci.yml)
+[![Frontend CI](https://github.com/Hustree/pdf-esign-starter/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/Hustree/pdf-esign-starter/actions/workflows/frontend-ci.yml)
+[![CodeQL](https://github.com/Hustree/pdf-esign-starter/actions/workflows/codeql.yml/badge.svg)](https://github.com/Hustree/pdf-esign-starter/actions/workflows/codeql.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 ## What this is
@@ -22,8 +22,8 @@ A small, opinionated reference implementation of a PDF e-signature service. Uplo
 ## Quick start
 
 ```bash
-git clone https://github.com/joshuabascos/pdf-esign-reference.git
-cd pdf-esign-reference
+git clone https://github.com/Hustree/pdf-esign-starter.git
+cd pdf-esign-starter
 ./scripts/dev.sh
 ```
 
@@ -43,11 +43,11 @@ Then open http://localhost:5173.
 ## Repo layout
 
 ```
-pdf-esign-reference/
+pdf-esign-starter/
 ├── backend/          Quarkus + PDFBox service
 ├── frontend/         Vite + React + TS app
 ├── docs/             Architecture, config, API reference, ADRs, glossary
-├── examples/         Fixtures + sample HTTP requests
+├── demo/         Fixtures + sample HTTP requests
 ├── scripts/dev.sh    Run backend + frontend concurrently
 ├── CLAUDE.md         Agent orientation (root)
 ├── LICENSE           MIT

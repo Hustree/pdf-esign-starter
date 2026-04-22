@@ -7,7 +7,7 @@ Steps to configure the GitHub repo for this project after pushing the initial co
 Protect `main`:
 
 ```bash
-gh api -X PUT /repos/joshuabascos/pdf-esign-reference/branches/main/protection \
+gh api -X PUT /repos/Hustree/pdf-esign-starter/branches/main/protection \
   --input - <<'EOF'
 {
   "required_status_checks": {

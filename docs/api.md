@@ -94,8 +94,8 @@ Content-Disposition: attachment; filename="signed-<uuid>.pdf"
 
 ```bash
 curl -X POST http://localhost:8081/api/sign \
-  -F "pdfFile=@examples/sample-document.pdf" \
-  -F "signatureFile=@examples/sample-signature.png" \
+  -F "pdfFile=@demo/sample-document.pdf" \
+  -F "signatureFile=@demo/sample-signature.png" \
   -F "userName=Jane Doe" \
   -F "mode=AUTO" \
   -F "position=RIGHT" \
@@ -107,8 +107,8 @@ curl -X POST http://localhost:8081/api/sign \
 
 ```bash
 curl -X POST http://localhost:8081/api/sign \
-  -F "pdfFile=@examples/sample-document.pdf" \
-  -F "signatureFile=@examples/sample-signature.png" \
+  -F "pdfFile=@demo/sample-document.pdf" \
+  -F "signatureFile=@demo/sample-signature.png" \
   -F "userName=Jane Doe" \
   -F "mode=MANUAL" \
   -F "size=MEDIUM" \

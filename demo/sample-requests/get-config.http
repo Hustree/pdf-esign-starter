@@ -1,0 +1,3 @@
+### Get live feature-flag + limits config (what the frontend reads at boot)
+GET http://localhost:8081/api/config
+Accept: application/json

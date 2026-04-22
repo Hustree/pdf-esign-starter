@@ -70,7 +70,7 @@ If you violate this, the layer boundary is broken — fix by refactoring the imp
    - Extends `BaseResource`
    - Binds DTO → Command, calls handler, returns `toJsonResponse` or `toBinaryResponse`
 6. Add an integration test: `adapter/rest/<domain>/<Name>ResourceIT.java`
-   - `@QuarkusTest` + REST-Assured + real fixtures in `../examples/`
+   - `@QuarkusTest` + REST-Assured + real fixtures in `../demo/`
 
 ## Adding a feature flag
 
@@ -99,7 +99,7 @@ If you violate this, the layer boundary is broken — fix by refactoring the imp
 - Coordinate origin is **bottom-left**, not top-left. A manual `y=0.0` places the signature at the bottom of the page.
 - Multi-page: `doc.getPage(idx)` is zero-indexed.
 - `PDPageContentStream` must be in `AppendMode.APPEND` to avoid clobbering existing content.
-- Never commit a PDF to the repo that doesn't parse via `Loader.loadPDF(bytes)` — the test fixtures in `../examples/` are verified known-good.
+- Never commit a PDF to the repo that doesn't parse via `Loader.loadPDF(bytes)` — the test fixtures in `../demo/` are verified known-good.
 
 ## SmallRye Config gotcha
 

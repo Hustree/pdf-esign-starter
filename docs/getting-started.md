@@ -13,7 +13,7 @@ Optional:
 ## Clone and run
 
 ```bash
-git clone https://github.com/joshuabascos/pdf-esign-reference.git
+git clone https://github.com/Hustree/pdf-esign-starter.git
 cd pdf-esign-reference
 ./scripts/dev.sh
 ```
@@ -51,8 +51,8 @@ npm run e2e           # Playwright (auto-starts backend + frontend)
 
 1. Start both servers via `./scripts/dev.sh`.
 2. Open http://localhost:5173.
-3. Upload a PDF (use `examples/sample-document.pdf`).
-4. Upload a signature image (use `examples/sample-signature.png`).
+3. Upload a PDF (use `demo/sample-document.pdf`).
+4. Upload a signature image (use `demo/sample-signature.png`).
 5. Enter a name.
 6. Choose **Auto** (preset corner) or **Manual Plot** (drag-and-drop).
 7. Click **Sign PDF** — the signed PDF downloads.
@@ -62,7 +62,7 @@ npm run e2e           # Playwright (auto-starts backend + frontend)
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | `mvnw: command not found` | Missing execute bit | `chmod +x backend/mvnw` |
-| Backend boots but `/api/sign` returns 500 | Fixture PDF not parseable | Use `examples/sample-document.pdf`; PDFBox 3 is strict |
+| Backend boots but `/api/sign` returns 500 | Fixture PDF not parseable | Use `demo/sample-document.pdf`; PDFBox 3 is strict |
 | Frontend shows "Cannot reach server" | Backend not running or CORS | Verify backend on `:8081`; check `quarkus.http.cors.origins` in `application.properties` |
 | Manual Plot button missing | Feature flag disabled | `app.features.manual-plot.enabled=true` in backend config, restart backend |
 | Playwright fails to install | Missing system deps on Linux | Run `npx playwright install --with-deps chromium` as root or use Docker |

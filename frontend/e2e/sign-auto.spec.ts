@@ -9,10 +9,10 @@ test('signs a PDF in auto mode and downloads a valid PDF', async ({ page }) => {
 
   await page
     .getByTestId('pdf-input')
-    .setInputFiles(path.join(__dirname, '../../examples/sample-document.pdf'));
+    .setInputFiles(path.join(__dirname, '../../demo/sample-document.pdf'));
   await page
     .getByTestId('signature-input')
-    .setInputFiles(path.join(__dirname, '../../examples/sample-signature.png'));
+    .setInputFiles(path.join(__dirname, '../../demo/sample-signature.png'));
 
   const downloadPromise = page.waitForEvent('download');
   await page.getByTestId('sign-submit').click();

@@ -1,0 +1,42 @@
+### Sign a PDF in AUTO mode (preset bottom-right placement)
+### Returns application/pdf with Content-Disposition: attachment
+POST http://localhost:8081/api/sign
+Content-Type: multipart/form-data; boundary=----boundary
+
+------boundary
+Content-Disposition: form-data; name="pdfFile"; filename="sample-document.pdf"
+Content-Type: application/pdf
+
+< ./demo/sample-document.pdf
+------boundary
+Content-Disposition: form-data; name="signatureFile"; filename="sample-signature.png"
+Content-Type: image/png
+
+< ./demo/sample-signature.png
+------boundary
+Content-Disposition: form-data; name="userName"
+
+Jane Doe
+------boundary
+Content-Disposition: form-data; name="mode"
+
+AUTO
+------boundary
+Content-Disposition: form-data; name="position"
+
+RIGHT
+------boundary
+Content-Disposition: form-data; name="size"
+
+MEDIUM
+------boundary--
+
+### Equivalent curl
+# curl -X POST http://localhost:8081/api/sign \
+#   -F "pdfFile=@demo/sample-document.pdf" \
+#   -F "signatureFile=@demo/sample-signature.png" \
+#   -F "userName=Jane Doe" \
+#   -F "mode=AUTO" \
+#   -F "position=RIGHT" \
+#   -F "size=MEDIUM" \
+#   -o signed.pdf

@@ -27,10 +27,10 @@ function Shell() {
         <footer className="mt-6 text-xs text-slate-500">
           Signed by{' '}
           <a
-            href="https://github.com/joshuabascos/pdf-esign-reference"
+            href="https://github.com/Hustree/pdf-esign-starter"
             className="underline hover:text-slate-700"
           >
-            pdf-esign-reference
+            pdf-esign-starter
           </a>
           {' · '}
           <a href="/api/config" className="underline hover:text-slate-700">

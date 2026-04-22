@@ -16,8 +16,8 @@ class SignPdfResourceIT {
     @Test
     void signs_pdf_in_auto_mode_and_returns_pdf_bytes() {
         byte[] body = given()
-                .multiPart("pdfFile", new File("../examples/sample-document.pdf"), "application/pdf")
-                .multiPart("signatureFile", new File("../examples/sample-signature.png"), "image/png")
+                .multiPart("pdfFile", new File("../demo/sample-document.pdf"), "application/pdf")
+                .multiPart("signatureFile", new File("../demo/sample-signature.png"), "image/png")
                 .multiPart("userName", "Jane Doe")
                 .multiPart("mode", "AUTO")
                 .multiPart("position", "RIGHT")
@@ -37,7 +37,7 @@ class SignPdfResourceIT {
     void rejects_invalid_pdf_with_400() {
         given()
                 .multiPart("pdfFile", "not-a-pdf.txt", "not a pdf at all".getBytes(), "text/plain")
-                .multiPart("signatureFile", new File("../examples/sample-signature.png"), "image/png")
+                .multiPart("signatureFile", new File("../demo/sample-signature.png"), "image/png")
                 .multiPart("userName", "Jane Doe")
                 .multiPart("mode", "AUTO")
                 .multiPart("position", "RIGHT")
@@ -53,8 +53,8 @@ class SignPdfResourceIT {
     @Test
     void rejects_manual_mode_when_out_of_bounds_coords() {
         given()
-                .multiPart("pdfFile", new File("../examples/sample-document.pdf"), "application/pdf")
-                .multiPart("signatureFile", new File("../examples/sample-signature.png"), "image/png")
+                .multiPart("pdfFile", new File("../demo/sample-document.pdf"), "application/pdf")
+                .multiPart("signatureFile", new File("../demo/sample-signature.png"), "image/png")
                 .multiPart("userName", "Jane Doe")
                 .multiPart("mode", "MANUAL")
                 .multiPart("size", "MEDIUM")
