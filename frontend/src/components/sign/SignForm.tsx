@@ -42,6 +42,34 @@ export function SignForm() {
 
   const { position, move, setPage } = useManualPlot();
   const [toast, setToast] = useState<ToastState>(null);
+  const [loadingDemo, setLoadingDemo] = useState(false);
+
+  async function loadDemoFiles() {
+    setLoadingDemo(true);
+    try {
+      const [pdfRes, sigRes] = await Promise.all([
+        fetch('/demo/sample-document.pdf'),
+        fetch('/demo/sample-signature.png'),
+      ]);
+      if (!pdfRes.ok || !sigRes.ok) {
+        throw new Error('Failed to fetch demo files');
+      }
+      const [pdfBlob, sigBlob] = await Promise.all([pdfRes.blob(), sigRes.blob()]);
+      const pdfFile = new File([pdfBlob], 'sample-document.pdf', { type: 'application/pdf' });
+      const sigFile = new File([sigBlob], 'sample-signature.png', { type: 'image/png' });
+      setValue('pdfFile', pdfFile, { shouldValidate: true });
+      setValue('signatureFile', sigFile, { shouldValidate: true });
+      if (!watch('userName')) {
+        setValue('userName', 'Joshua Bascos', { shouldValidate: true });
+      }
+      setToast({ message: 'Demo files loaded', tone: 'success' });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Failed to load demo files';
+      setToast({ message: msg, tone: 'error' });
+    } finally {
+      setLoadingDemo(false);
+    }
+  }
 
   // Keep form values in sync with manual plot position
   useEffect(() => {
@@ -75,12 +103,23 @@ export function SignForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="grid gap-5">
-      <div className="rounded-md border border-blue-200 bg-blue-50 p-3 text-xs text-slate-700">
-        <p className="font-medium text-blue-900">Try it with bundled samples</p>
-        <ul className="mt-1 space-y-0.5 font-mono">
-          <li>PDF: <code className="rounded bg-white px-1 py-0.5">demo/sample-document.pdf</code></li>
-          <li>Signature: <code className="rounded bg-white px-1 py-0.5">demo/sample-signature.png</code></li>
-        </ul>
+      <div className="flex flex-col gap-3 rounded-md border border-blue-200 bg-blue-50 p-3 text-xs text-slate-700 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="font-medium text-blue-900">Try it with bundled samples</p>
+          <ul className="mt-1 space-y-0.5 font-mono">
+            <li>PDF: <code className="rounded bg-white px-1 py-0.5">demo/sample-document.pdf</code></li>
+            <li>Signature: <code className="rounded bg-white px-1 py-0.5">demo/sample-signature.png</code></li>
+          </ul>
+        </div>
+        <button
+          type="button"
+          onClick={loadDemoFiles}
+          disabled={loadingDemo}
+          data-testid="load-demo-button"
+          className="shrink-0 rounded-md bg-blue-600 px-3 py-2 text-xs font-medium text-white hover:bg-blue-700 disabled:bg-blue-300"
+        >
+          {loadingDemo ? 'Loading…' : 'Load demo files'}
+        </button>
       </div>
 
       <Input
