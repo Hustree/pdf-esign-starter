@@ -7,6 +7,8 @@
 [![CodeQL](https://github.com/Hustree/pdf-esign-starter/actions/workflows/codeql.yml/badge.svg)](https://github.com/Hustree/pdf-esign-starter/actions/workflows/codeql.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
+![Demo walkthrough](docs/assets/demo.gif)
+
 ## What this is
 
 A small, opinionated reference implementation of a PDF e-signature service. Upload a PDF plus a signature image; the backend stamps the signature at either a preset or a manually-plotted position and returns the signed PDF. The project is designed as a **coding-standards exemplar** — hexagonal architecture, feature flags, audit logging, strict typing end-to-end — small enough that an AI agent can model the entire codebase in context.
