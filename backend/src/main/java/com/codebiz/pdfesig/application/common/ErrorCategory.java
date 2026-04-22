@@ -1,6 +1,7 @@
 package com.codebiz.pdfesig.application.common;
 
 import jakarta.ws.rs.core.Response.Status;
+import jakarta.ws.rs.core.Response.StatusType;
 
 /**
  * Application-level error classification. Each category carries the HTTP status it maps to.
@@ -11,16 +12,20 @@ public enum ErrorCategory {
     FORBIDDEN(Status.FORBIDDEN),
     NOT_FOUND(Status.NOT_FOUND),
     CONFLICT(Status.CONFLICT),
-    UNPROCESSABLE(Status.UNPROCESSABLE_ENTITY),
+    UNPROCESSABLE(new StatusType() {
+        @Override public int getStatusCode() { return 422; }
+        @Override public Status.Family getFamily() { return Status.Family.CLIENT_ERROR; }
+        @Override public String getReasonPhrase() { return "Unprocessable Entity"; }
+    }),
     INTERNAL(Status.INTERNAL_SERVER_ERROR);
 
-    private final Status httpStatus;
+    private final StatusType httpStatus;
 
-    ErrorCategory(Status httpStatus) {
+    ErrorCategory(StatusType httpStatus) {
         this.httpStatus = httpStatus;
     }
 
-    public Status httpStatus() {
+    public StatusType httpStatus() {
         return httpStatus;
     }
 }
