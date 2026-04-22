@@ -75,9 +75,17 @@ export function SignForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="grid gap-5">
+      <div className="rounded-md border border-blue-200 bg-blue-50 p-3 text-xs text-slate-700">
+        <p className="font-medium text-blue-900">Try it with bundled samples</p>
+        <ul className="mt-1 space-y-0.5 font-mono">
+          <li>PDF: <code className="rounded bg-white px-1 py-0.5">demo/sample-document.pdf</code></li>
+          <li>Signature: <code className="rounded bg-white px-1 py-0.5">demo/sample-signature.png</code></li>
+        </ul>
+      </div>
+
       <Input
         label="Your Name"
-        placeholder="Jane Doe"
+        placeholder="Joshua Bascos"
         {...register('userName')}
         error={errors.userName?.message}
       />
