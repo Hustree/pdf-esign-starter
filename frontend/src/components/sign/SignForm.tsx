@@ -15,6 +15,14 @@ import { SignatureSizeSelector } from './SignatureSizeSelector';
 
 type ToastState = { message: string; tone: 'success' | 'error' } | null;
 
+/** Opens a File (PDF or image) in a new browser tab. Browser revokes blob URLs on tab close. */
+function openFileInNewTab(file: File) {
+  const url = URL.createObjectURL(file);
+  window.open(url, '_blank', 'noopener,noreferrer');
+  // Revoke after a short delay so the new tab has time to load the blob.
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
 export function SignForm() {
   const { config, loaded: flagsLoaded } = useFeatureFlags();
   const manualPlotEnabled = config?.features.manualPlot ?? false;
@@ -139,6 +147,11 @@ export function SignForm() {
             fileName={field.value instanceof File ? field.value.name : undefined}
             error={fieldState.error?.message}
             onChange={(e) => field.onChange(e.target.files?.[0])}
+            onView={
+              field.value instanceof File
+                ? () => openFileInNewTab(field.value as File)
+                : undefined
+            }
             data-testid="pdf-input"
           />
         )}
@@ -154,6 +167,11 @@ export function SignForm() {
             fileName={field.value instanceof File ? field.value.name : undefined}
             error={fieldState.error?.message}
             onChange={(e) => field.onChange(e.target.files?.[0])}
+            onView={
+              field.value instanceof File
+                ? () => openFileInNewTab(field.value as File)
+                : undefined
+            }
             data-testid="signature-input"
           />
         )}
