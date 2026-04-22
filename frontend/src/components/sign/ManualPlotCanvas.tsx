@@ -37,6 +37,7 @@ export function ManualPlotCanvas({
   const [dragging, setDragging] = useState(false);
   const [hasMoved, setHasMoved] = useState(false);
   const [sigSrc, setSigSrc] = useState<string | null>(null);
+  const [canvasSize, setCanvasSize] = useState<{ width: number; height: number } | null>(null);
 
   // Load signature preview URL
   useEffect(() => {
@@ -69,6 +70,7 @@ export function ManualPlotCanvas({
       const scaled = page.getViewport({ scale });
       canvas.width = scaled.width;
       canvas.height = scaled.height;
+      setCanvasSize({ width: scaled.width, height: scaled.height });
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
       await page.render({ canvasContext: ctx, viewport: scaled }).promise;
@@ -95,10 +97,10 @@ export function ManualPlotCanvas({
     onMove(e.clientX - rect.left, e.clientY - rect.top, rect.width, rect.height);
   }
 
-  // Pixel overlay position. In AUTO mode, derive from preset (bottom-left or bottom-right corner).
-  const rect = containerRef.current?.getBoundingClientRect();
-  const previewW = rect?.width ?? 0;
-  const previewH = rect?.height ?? 0;
+  // Pixel overlay position. Sourced from the rendered canvas size (state) so it's
+  // available on the very first render after the PDF is drawn — no measurement race.
+  const previewW = canvasSize?.width ?? 0;
+  const previewH = canvasSize?.height ?? 0;
 
   let overlayX = 0;
   let overlayY = 0;
