@@ -47,6 +47,7 @@ export function SignForm() {
   const mode = watch('mode');
   const pdfFile = watch('pdfFile') as File | undefined;
   const signatureFile = watch('signatureFile') as File | undefined;
+  const selectedSize = watch('size');
 
   const { position, move, setPage } = useManualPlot();
   const [toast, setToast] = useState<ToastState>(null);
@@ -55,6 +56,10 @@ export function SignForm() {
   const [specificPagesInput, setSpecificPagesInput] = useState('');
   const [totalPages, setTotalPages] = useState(1);
   const autoPosition = watch('position') ?? 'RIGHT';
+
+  // Map currently selected size (SMALL/MEDIUM/LARGE) to backend pixel dims from /api/config.
+  const sizeKey = (selectedSize ?? 'MEDIUM').toLowerCase() as 'small' | 'medium' | 'large';
+  const signatureDims = config?.signatureSizes[sizeKey] ?? { width: 120, height: 60 };
 
   async function loadDemoFiles() {
     setLoadingDemo(true);
@@ -297,6 +302,7 @@ export function SignForm() {
           mode={mode}
           autoPosition={autoPosition}
           onTotalPagesChange={setTotalPages}
+          signatureDims={signatureDims}
         />
       ) : (
         <p className="text-sm text-slate-500">Upload a PDF to see a live preview.</p>

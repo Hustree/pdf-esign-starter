@@ -18,6 +18,8 @@ interface Props {
   mode?: Mode;
   autoPosition?: AutoPosition;
   onTotalPagesChange?: (total: number) => void;
+  /** Backend signature dimensions in PDF points — scaled to preview via pdfScale. */
+  signatureDims?: { width: number; height: number };
 }
 
 export function ManualPlotCanvas({
@@ -29,6 +31,7 @@ export function ManualPlotCanvas({
   mode = 'MANUAL',
   autoPosition = 'RIGHT',
   onTotalPagesChange,
+  signatureDims = { width: 120, height: 60 },
 }: Props) {
   const isManual = mode === 'MANUAL';
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -38,6 +41,7 @@ export function ManualPlotCanvas({
   const [hasMoved, setHasMoved] = useState(false);
   const [sigSrc, setSigSrc] = useState<string | null>(null);
   const [canvasSize, setCanvasSize] = useState<{ width: number; height: number } | null>(null);
+  const [pdfScale, setPdfScale] = useState(1);
 
   // Load signature preview URL
   useEffect(() => {
@@ -71,6 +75,7 @@ export function ManualPlotCanvas({
       canvas.width = scaled.width;
       canvas.height = scaled.height;
       setCanvasSize({ width: scaled.width, height: scaled.height });
+      setPdfScale(scale);
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
       await page.render({ canvasContext: ctx, viewport: scaled }).promise;
@@ -102,16 +107,22 @@ export function ManualPlotCanvas({
   const previewW = canvasSize?.width ?? 0;
   const previewH = canvasSize?.height ?? 0;
 
+  // Preview-scaled signature dimensions (backend points * same scale we drew at).
+  const overlayW = signatureDims.width * pdfScale;
+  const overlayH = signatureDims.height * pdfScale;
+
   let overlayX = 0;
   let overlayY = 0;
   if (isManual) {
     overlayX = position.x * previewW;
     overlayY = (1 - position.y) * previewH;
   } else {
-    // Auto: emulate backend placement — bottom corner with small margin
-    const margin = 0.06;
-    overlayX = autoPosition === 'LEFT' ? margin * previewW + 40 : previewW - margin * previewW - 40;
-    overlayY = previewH - margin * previewH - 20;
+    // Auto: emulate backend placement — bottom corner with configured X margin (40pt) and Y offset (80pt).
+    const xMarginPx = 40 * pdfScale;
+    const yOffsetPx = 80 * pdfScale;
+    overlayX =
+      autoPosition === 'LEFT' ? xMarginPx + overlayW / 2 : previewW - xMarginPx - overlayW / 2;
+    overlayY = previewH - yOffsetPx - overlayH / 2;
   }
 
   return (
@@ -161,10 +172,10 @@ export function ManualPlotCanvas({
               isManual && dragging && 'scale-110',
             )}
             style={{
-              left: overlayX - 40,
-              top: overlayY - 20,
-              width: 80,
-              height: 40,
+              left: overlayX - overlayW / 2,
+              top: overlayY - overlayH / 2,
+              width: overlayW,
+              height: overlayH,
             }}
           >
             {isManual && !hasMoved && (
